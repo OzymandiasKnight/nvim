@@ -58,5 +58,6 @@ vim.keymap.set("n", "<leader>r", replaceAsk, opts)
 	--Comment
 vim.keymap.set({"n", "v"}, "<leader>c", setComment, opts)
 	--Run code
-vim.keymap.set({"n"}, "<F5>", "<cmd>RunFile<CR>", opts)
-
+vim.keymap.set({"n"}, "<F5>", "<cmd>RunFile c<CR>", opts)
+vim.keymap.set({"n"}, "<F6>", "<cmd>RunFile m<CR>", opts)
+vim.keymap.set({"n"}, "<F7>", "<cmd>RunFile k<CR>", opts)
