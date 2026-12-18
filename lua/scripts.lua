@@ -96,25 +96,43 @@ function setComment()
 end
 
 --RunFile
-vim.api.nvim_create_user_command("RunFile",function()
+vim.api.nvim_create_user_command("RunFile",function(opts)
     local ext = vim.fn.expand("%:e")
 	local name = vim.fn.expand("%")
     local path = vim.fn.expand("%:p:h")
+	local mode = opts.args ~= "" and opts.args or "c"
+	if mode ~= "k" and mode ~= "c" then
+		print("Invalid use")
+		return
+	end
+
     vim.cmd(":!cd " .. path)
     if ext == "cs" or ext == "xaml" then
         vim.cmd("!dotnet run")
 	elseif ext == "ps1" then
 		vim.cmd("!powershell.exe "..name)
     elseif (ext == "c" or ext == "h") then
-		vim.cmd("!make")
+		local has_makefile = vim.fn.filereadable("Makefile") == 1
+		if has_makefile then
+			vim.cmd("!make")
+			vim.cmd("!start cmd /"..mode.." .\\main.exe")
+		else
+			local files = vim.fn.glob("*.c", false, true)
+			if #files ~= 0 then
+				vim.cmd("!gcc " .. table.concat(files, " ") .. " -o main.exe")
+				vim.cmd("!start cmd /"..mode.." .\\main.exe")
+			end
+		end
 	elseif ext == "py" then
-		vim.cmd("!python "..name)
+		vim.cmd("!start cmd /"..mode.." python "..name)
 	elseif ext == "tex" then
 		playkeys("\\lv")
+	elseif ext == "uml" then
+		vim.cmd("!java -jar D:/lsps/plantuml.jar "..name.." -tlatex")
     else
         print("Cannot run file")
     end
-end, {})
+end, {nargs = "?"})
 
 --OpenExplorer
 vim.api.nvim_create_user_command("OpenExplorer", function()
